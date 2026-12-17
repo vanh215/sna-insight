@@ -1,0 +1,7 @@
+# AI tool usage log
+
+The course requires declaring generative AI use: tool, purpose, affected content. Add one row per use. This table goes into the appendix of the final report.
+
+| Date | Member | Tool | Purpose | Affected content |
+|---|---|---|---|---|
+| 2026-12 | Trưởng nhóm | Claude Code | Project scaffold (directory layout, CI, config files) | `pyproject.toml`, `.github/`, `src/snainsight/graph.py` starter, `README.md`, `CONTRIBUTING.md` |

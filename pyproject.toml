@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sna-insight"
+version = "0.1.0"
+description = "Social network analysis dashboard: centrality, communities, link prediction, anomaly detection."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.26",
+    "numba>=0.59",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "hypothesis>=6.100",
+    "mypy>=1.10",
+    "ruff>=0.4",
+    "mutmut>=2.4",
+    "httpx>=0.27",
+    # Reference implementations: used ONLY to cross-check results (R1), never in the core.
+    "networkx>=3.2",
+    "python-igraph>=0.11",
+    "leidenalg>=0.10",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=snainsight --cov-branch --cov-report=term-missing"
+
+[tool.coverage.report]
+fail_under = 85
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["numba.*", "networkx.*", "igraph.*", "leidenalg.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
