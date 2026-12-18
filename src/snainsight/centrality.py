@@ -18,6 +18,58 @@ def degree_centrality(g: Graph) -> FloatArray:
     return g.degree().astype(np.float64) / (g.n - 1)
 
 
+def betweenness_centrality(g: Graph, normalized: bool = True) -> FloatArray:
+    """Exact betweenness centrality by Brandes' algorithm (2001), unweighted graphs.
+
+    C_B(v) = sum over s != v != t of sigma_st(v) / sigma_st, where sigma_st is the number of
+    shortest s-t paths and sigma_st(v) the number of those passing through v.
+
+    For every source s, one BFS computes dist, sigma (path counts) and the predecessor lists P.
+    Vertices are then processed in non-increasing distance from s, accumulating the dependency
+
+        delta_s(v) = sum over w with v in P[w] of  sigma_sv / sigma_sw * (1 + delta_s(w)).
+
+    Total cost O(n m) time and O(n + m) memory. Works for directed and undirected graphs and
+    follows NetworkX's scaling: ``normalized=True`` divides by (n-1)(n-2); otherwise undirected
+    scores are halved because every unordered pair is counted from both ends.
+    """
+    n = g.n
+    scores = np.zeros(n, dtype=np.float64)
+    for s in range(n):
+        order: list[int] = []  # vertices in the order BFS reaches them
+        preds: list[list[int]] = [[] for _ in range(n)]
+        sigma = np.zeros(n, dtype=np.float64)
+        dist = np.full(n, -1, dtype=np.int64)
+        sigma[s] = 1.0
+        dist[s] = 0
+        queue = [s]
+        head = 0
+        while head < len(queue):
+            w = queue[head]
+            head += 1
+            order.append(w)
+            for x in g.neighbors(w):
+                v = int(x)
+                if dist[v] < 0:
+                    dist[v] = dist[w] + 1
+                    queue.append(v)
+                if dist[v] == dist[w] + 1:
+                    sigma[v] += sigma[w]
+                    preds[v].append(w)
+        delta = np.zeros(n, dtype=np.float64)
+        for w in reversed(order):
+            for v in preds[w]:
+                delta[v] += sigma[v] / sigma[w] * (1.0 + delta[w])
+            if w != s:
+                scores[w] += delta[w]
+    if normalized:
+        if n > 2:
+            scores /= (n - 1) * (n - 2)
+    elif not g.directed:
+        scores /= 2.0
+    return scores
+
+
 def closeness_centrality(g: Graph) -> FloatArray:
     """Closeness with the Wasserman-Faust correction for disconnected graphs.
 
