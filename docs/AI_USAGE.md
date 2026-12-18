@@ -6,3 +6,4 @@ The course requires declaring generative AI use: tool, purpose, affected content
 |---|---|---|---|---|
 | 2026-12 | Trưởng nhóm | Claude Code | Project scaffold (directory layout, CI, config files) | `pyproject.toml`, `.github/`, `src/snainsight/graph.py` starter, `README.md`, `CONTRIBUTING.md` |
 | 2026-12 | Trưởng nhóm | Claude Code | Draft BFS and its tests (task A2) | `src/snainsight/traversal.py`, `tests/test_traversal.py` |
+| 2026-12 | Trưởng nhóm | Claude Code | Draft degree and closeness centrality and their tests (task A3, part 1) | `src/snainsight/centrality.py`, `tests/test_centrality.py` |
