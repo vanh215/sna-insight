@@ -105,6 +105,27 @@ Chứng minh này chỉ nói về tính liên thông. Các bảo đảm mạnh h
 
 Hệ quả: trừ khi P = NP, không có thuật toán thời gian đa thức tìm phân hoạch tối ưu, nên Louvain và Leiden là heuristic.
 
+### 4.1. Chất lượng nghiệm (M4)
+
+Louvain và Leiden cho **cận dưới** LB (một phân hoạch cụ thể). **Cận trên** UB lấy từ bài quy hoạch tuyến tính nới lỏng: biến x_ij ∈ [0,1] cho mỗi cặp đỉnh ("cùng cộng đồng"),
+
+max (1/2m) [ Σ_i B_ii + 2 Σ_{i<j} B_ij x_ij ], với B_ij = A_ij − k_i k_j/2m,
+
+ràng buộc bắc cầu x_ij + x_jk − x_ik ≤ 1. Mọi phân hoạch cho một nghiệm 0/1 chấp nhận được, nên giá trị tối ưu của bài nới lỏng không nhỏ hơn Q tối ưu. Ràng buộc chỉ được thêm khi bị vi phạm; bỏ bớt ràng buộc vẫn cho cận trên hợp lệ. gap = (UB − LB)/|LB|.
+
+| Đồ thị (không trọng số) | n | m | LB | UB | gap | Thời gian (s) |
+|---|---|---|---|---|---|---|
+| karate | 34 | 78 | 0,41979 | 0,41979 | 0,00% | 5,7 |
+| florentine | 15 | 20 | 0,39875 | 0,39875 | 0,00% | 0,2 |
+| les_miserables | 77 | 254 | 0,56001 | 0,56088 | 0,15% | 0,8 |
+| davis_southern_women | 32 | 89 | 0,33601 | 0,35235 | 4,87% | 0,4 |
+
+Số liệu từ `experiments/modularity_bounds.py` (LB: tốt nhất trong 20 seed; dừng khi không còn ràng buộc bị vi phạm hoặc sau 600 s; bộ giải HiGHS chỉ dùng để chứng nhận). Karate và florentine: nghiệm **tối ưu đã chứng nhận** (trong sai số số thực của bộ giải). Hai đồ thị còn lại: chỉ là nghiệm khả thi tốt nhất tìm được; chưa biết khoảng cách do heuristic hay do cận LP lỏng.
+
+Với đồ thị cỡ 10⁶ cạnh, bài LP có khoảng n²/2 biến nên không giải được. Cận trên duy nhất nhóm dùng là UB = 1 (vì Q ≤ L/m ≤ 1), nên gap chỉ mang tính hình thức: với LB ≈ 0,8 là khoảng 25%.
+
+Đối chứng vét cạn (`tests/test_modularity_exact.py`): duyệt mọi phân hoạch trên đồ thị ngẫu nhiên tối đa 7 đỉnh, Louvain và Leiden không bao giờ vượt giá trị tối ưu.
+
 ## 5. Giới hạn phân giải (T4, M7)
 
 Vòng r clique K_s, hai clique kề nhau nối bằng một cạnh. Đặt l = s(s−1)/2, m = r(l+1).
@@ -160,7 +181,39 @@ Tổng số lần thăm đỉnh của Louvain/Leiden không có chặn đa thứ
 - So với thư viện **chưa công bằng tuyệt đối**: `leidenalg.find_partition` mặc định chạy 2 vòng lặp, bản của nhóm chạy 1; số đo của leidenalg dao động lớn (IQR 12 s).
 - Numba nhanh hơn Python thuần khoảng 10 lần (Louvain) và 8 lần (Leiden).
 - cProfile cho thấy sau khi dùng Numba, thời gian chủ yếu ở sắp xếp khi gộp đồ thị. Đã thay sắp xếp n nhãn trong `_renumber` bằng sắp xếp c nhãn: một lượt profile giảm từ 6,26 s xuống 5,81 s, trung vị Leiden từ 6,44 s xuống 6,11 s. Mức cải thiện này nhỏ, nằm trong độ dao động.
-- **Chưa làm:** đo trên SNAP com-DBLP và com-Amazon.
+
+### 7.3. Đối chiếu trên mạng thật SNAP (N2)
+
+com-Amazon (n = 334 863, m = 925 872) và com-DBLP (n = 317 080, m = 1 049 866), tải ngày 23/12/2026, cùng máy ở mục 7.2. Trung vị 5 lần (bản Python thuần 1 lần). NMI chỉ tính trên các đỉnh thuộc đúng một cộng đồng trong danh sách top 5000 (Amazon: 3 179 đỉnh; DBLP: 79 535 đỉnh), vì cộng đồng thật chồng lấn và không phủ hết mạng.
+
+**com-Amazon**
+
+| Bản chạy | Thời gian (s) | IQR (s) | Q | NMI | Số cộng đồng |
+|---|---|---|---|---|---|
+| louvain numba | 2,88 | 0,28 | 0,9262 | 0,9148 | 256 |
+| leiden numba | 6,09 | 0,73 | 0,9230 | 0,8948 | 185 |
+| igraph louvain | 14,36 | 6,11 | 0,9261 | 0,9176 | 241 |
+| leidenalg 1 vòng | 8,92 | 7,07 | 0,9246 | 0,9031 | 226 |
+| leidenalg 2 vòng | 11,53 | 14,66 | 0,9295 | 0,9104 | 292 |
+| louvain python | 22,97 | — | 0,9261 | 0,9127 | 251 |
+| leiden python | 30,80 | — | 0,9236 | 0,8948 | 180 |
+
+**com-DBLP**
+
+| Bản chạy | Thời gian (s) | IQR (s) | Q | NMI | Số cộng đồng |
+|---|---|---|---|---|---|
+| louvain numba | 0,97 | 0,03 | 0,8195 | 0,5410 | 242 |
+| leiden numba | 2,29 | 1,90 | 0,8175 | 0,5238 | 155 |
+| igraph louvain | 19,50 | 11,15 | 0,8205 | 0,5387 | 249 |
+| leidenalg 1 vòng | 6,48 | 0,50 | 0,8198 | 0,5280 | 158 |
+| leidenalg 2 vòng | 19,20 | 9,74 | 0,8265 | 0,5348 | 219 |
+| louvain python | 10,11 | — | 0,8208 | 0,5378 | 227 |
+| leiden python | 80,37 | — | 0,8182 | 0,5253 | 162 |
+
+Đọc bảng:
+- Bản Numba nhanh hơn igraph và leidenalg trong các lần đo này. IQR của hai thư viện rất lớn (tới 15 s), nên không nên kết luận chính xác hơn mức "cùng cỡ hoặc nhanh hơn". igraph chạy cấu hình mặc định, không tinh chỉnh.
+- Q của nhóm thấp hơn leidenalg 2 vòng khoảng 0,007–0,009. Leiden của nhóm còn thấp hơn Louvain của nhóm một chút. Giả thuyết (chưa kiểm chứng): do bản Leiden chỉ chạy một lượt, chưa lặp lại từ phân hoạch vừa tìm được.
+- NMI thấp trên DBLP không có nghĩa thuật toán sai: "cộng đồng thật" là nơi công bố, còn cực đại mô-đun cho ra các cụm lớn hơn nhiều (giới hạn phân giải, mục 5).
 
 ## 8. Mạng đồng tác giả Đại học Bách khoa Hà Nội (B7, N4)
 

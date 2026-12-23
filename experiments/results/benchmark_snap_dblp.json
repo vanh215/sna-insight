@@ -1,0 +1,81 @@
+{
+  "machine": {
+    "date": "2026-12-23",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "python": "3.13.5"
+  },
+  "graph": {
+    "name": "com-dblp",
+    "n": 317080,
+    "m": 1049866,
+    "nmi_nodes": 79535
+  },
+  "jit_compile_s": 2.1819824998965487,
+  "rows": [
+    {
+      "name": "louvain numba",
+      "median_s": 0.9727024999447167,
+      "iqr_s": 0.027040750021114945,
+      "runs": 5,
+      "modularity": 0.8195055362307064,
+      "nmi": 0.5410249980526075,
+      "communities": 242
+    },
+    {
+      "name": "leiden numba",
+      "median_s": 2.2868874999694526,
+      "iqr_s": 1.9047806500457227,
+      "runs": 5,
+      "modularity": 0.8174962682248667,
+      "nmi": 0.5238470083855566,
+      "communities": 155
+    },
+    {
+      "name": "igraph louvain",
+      "median_s": 19.5026376999449,
+      "iqr_s": 11.146654149983078,
+      "runs": 5,
+      "modularity": 0.8205067785868251,
+      "nmi": 0.5387043022045771,
+      "communities": 249
+    },
+    {
+      "name": "leidenalg 1 vong",
+      "median_s": 6.483407699968666,
+      "iqr_s": 0.5010146499844268,
+      "runs": 5,
+      "modularity": 0.8197989423928159,
+      "nmi": 0.5279638652000084,
+      "communities": 158
+    },
+    {
+      "name": "leidenalg 2 vong",
+      "median_s": 19.19560109998565,
+      "iqr_s": 9.744154199957848,
+      "runs": 5,
+      "modularity": 0.826536497998864,
+      "nmi": 0.5347885021844994,
+      "communities": 219
+    },
+    {
+      "name": "louvain python",
+      "median_s": 10.107382399961352,
+      "iqr_s": 0.0,
+      "runs": 1,
+      "modularity": 0.8208458244534182,
+      "nmi": 0.5377748835386148,
+      "communities": 227
+    },
+    {
+      "name": "leiden python",
+      "median_s": 80.36581250000745,
+      "iqr_s": 0.0,
+      "runs": 1,
+      "modularity": 0.8182409053618459,
+      "nmi": 0.5252764461514401,
+      "communities": 162
+    }
+  ]
+}

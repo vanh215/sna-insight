@@ -10,3 +10,5 @@ Benchmark protocol (R8): repeat enough runs, report median and interquartile ran
 | `disconnected_louvain.py` | B3 | `disconnected_louvain.json` |
 | `benchmark_community.py` | N2, R8 | `benchmark_community_<m>.json` (`_before` = before optimising `_renumber`) |
 | `coauthor_vn.py` | B7 | `coauthor_vn.json` (aggregates only; downloads go to `data/raw/`) |
+| `benchmark_snap.py amazon\|dblp` | N2 | `benchmark_snap_<name>.json` |
+| `modularity_bounds.py` | M4 | `modularity_bounds.json` |

@@ -1,0 +1,60 @@
+{
+  "machine": {
+    "date": "2026-12-23",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "python": "3.13.5"
+  },
+  "stop": "hết vi phạm hoặc 600 s",
+  "rows": [
+    {
+      "graph": "karate",
+      "n": 34,
+      "m": 78,
+      "lb": 0.41978961209730437,
+      "ub": 0.41978961209730425,
+      "gap": 0.0,
+      "certified_optimal": true,
+      "all_cuts_satisfied": true,
+      "rounds": 4,
+      "seconds": 5.708402800024487
+    },
+    {
+      "graph": "les_miserables",
+      "n": 77,
+      "m": 254,
+      "lb": 0.56000837001674,
+      "ub": 0.5608763717527435,
+      "gap": 0.0015499799332956334,
+      "certified_optimal": false,
+      "all_cuts_satisfied": true,
+      "rounds": 4,
+      "seconds": 0.7817676999839023
+    },
+    {
+      "graph": "florentine",
+      "n": 15,
+      "m": 20,
+      "lb": 0.39874999999999994,
+      "ub": 0.39874999999999994,
+      "gap": 0.0,
+      "certified_optimal": true,
+      "all_cuts_satisfied": true,
+      "rounds": 3,
+      "seconds": 0.15038639993872494
+    },
+    {
+      "graph": "davis_southern_women",
+      "n": 32,
+      "m": 89,
+      "lb": 0.3360055548541851,
+      "ub": 0.3523545006943567,
+      "gap": 0.0486567724967121,
+      "certified_optimal": false,
+      "all_cuts_satisfied": true,
+      "rounds": 4,
+      "seconds": 0.37594719999469817
+    }
+  ]
+}
