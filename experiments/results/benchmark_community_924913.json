@@ -1,0 +1,73 @@
+{
+  "machine": {
+    "date": "2026-12-21",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "python": "3.13.5"
+  },
+  "graph": {
+    "n": 200000,
+    "m": 924913,
+    "community_size": 50,
+    "mixing": 0.2,
+    "seed": 1
+  },
+  "jit_compile_s": 5.916604700032622,
+  "rows": [
+    {
+      "name": "louvain numba",
+      "median_s": 2.690596899949014,
+      "iqr_s": 0.10260275000473484,
+      "runs": 5,
+      "modularity": 0.7900375603746361,
+      "nmi": 0.8402858074761487,
+      "communities": 442
+    },
+    {
+      "name": "leiden numba",
+      "median_s": 6.109880700008944,
+      "iqr_s": 0.22000804991694167,
+      "runs": 5,
+      "modularity": 0.7900906441770451,
+      "nmi": 0.8402418229742312,
+      "communities": 439
+    },
+    {
+      "name": "igraph louvain",
+      "median_s": 12.218280100030825,
+      "iqr_s": 1.2754633000004105,
+      "runs": 5,
+      "modularity": 0.7900842813603355,
+      "nmi": 0.8411322599680496,
+      "communities": 445
+    },
+    {
+      "name": "leidenalg",
+      "median_s": 19.365673599997535,
+      "iqr_s": 12.381697550008539,
+      "runs": 5,
+      "modularity": 0.7902081772757305,
+      "nmi": 0.8374879752447634,
+      "communities": 425
+    },
+    {
+      "name": "louvain python",
+      "median_s": 28.09258029994089,
+      "iqr_s": 0.0,
+      "runs": 1,
+      "modularity": 0.7900661647797932,
+      "nmi": 0.8412177322088716,
+      "communities": 447
+    },
+    {
+      "name": "leiden python",
+      "median_s": 46.562846199958585,
+      "iqr_s": 0.0,
+      "runs": 1,
+      "modularity": 0.7901024153758592,
+      "nmi": 0.841198805284043,
+      "communities": 444
+    }
+  ]
+}
