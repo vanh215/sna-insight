@@ -49,6 +49,30 @@ def score_pairs(g: Graph) -> dict[Pair, Scores]:
     }
 
 
+def score_from(g: Graph, source: int) -> dict[int, Scores]:
+    """``score_pairs`` restricted to pairs containing ``source``, keyed by the other vertex.
+
+    Only walks of length 2 from ``source`` are visited: O(sum of deg(w) over its neighbours).
+    """
+    if g.directed:
+        raise ValueError("link prediction supports undirected graphs only")
+    if not 0 <= source < g.n:
+        raise ValueError(f"source {source} is outside 0..{g.n - 1}")
+    degree = g.degree()
+    near = set(g.neighbors(source).tolist())
+    common: dict[int, int] = {}
+    adamic: dict[int, float] = {}
+    for w in sorted(near):
+        for v in g.neighbors(w).tolist():
+            if v == source or v in near:
+                continue
+            common[v] = common.get(v, 0) + 1
+            adamic[v] = adamic.get(v, 0.0) + 1.0 / math.log(int(degree[w]))
+    return {
+        v: Scores(c, c / (len(near) + int(degree[v]) - c), adamic[v]) for v, c in common.items()
+    }
+
+
 def auc(positive: Sequence[float], negative: Sequence[float]) -> float:
     """Probability that a random positive outscores a random negative (ties count half)."""
     if not positive or not negative:

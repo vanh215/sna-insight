@@ -4,7 +4,14 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from snainsight import Graph
-from snainsight.linkpred import auc, evaluate, precision_at_k, score_pairs, split_by_time
+from snainsight.linkpred import (
+    auc,
+    evaluate,
+    precision_at_k,
+    score_from,
+    score_pairs,
+    split_by_time,
+)
 
 graphs = st.integers(min_value=1, max_value=20).flatmap(
     lambda n: st.tuples(
@@ -29,6 +36,30 @@ def test_scores_match_networkx(case: tuple[int, list[tuple[int, int]]]) -> None:
         assert ours[min(u, v), max(u, v)].adamic_adar == pytest.approx(value)
     for u, v in pairs:
         assert ours[min(u, v), max(u, v)].common == len(list(nx.common_neighbors(ref, u, v)))
+
+
+@given(graphs)
+def test_score_from_agrees_with_score_pairs(case: tuple[int, list[tuple[int, int]]]) -> None:
+    n, edges = case
+    g = Graph.from_edges(n, edges)
+    everything = score_pairs(g)
+    for source in range(n):
+        expected = {
+            (v if u == source else u): s for (u, v), s in everything.items() if source in (u, v)
+        }
+        ours = score_from(g, source)
+        assert set(ours) == set(expected)
+        for v, s in ours.items():
+            assert s.common == expected[v].common
+            assert s.jaccard == pytest.approx(expected[v].jaccard)
+            assert s.adamic_adar == pytest.approx(expected[v].adamic_adar)
+
+
+def test_score_from_rejects_bad_input() -> None:
+    with pytest.raises(ValueError):
+        score_from(Graph.from_edges(2, [(0, 1)]), 2)
+    with pytest.raises(ValueError):
+        score_from(Graph.from_edges(2, [(0, 1)], directed=True), 0)
 
 
 scores = st.lists(st.integers(0, 5).map(float), min_size=1, max_size=20)
