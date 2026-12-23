@@ -30,7 +30,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(url, init);
   } catch {
-    throw new Error("Không kết nối được máy chủ. Hãy chạy: python frontend/dev_api.py");
+    throw new Error("Không kết nối được máy chủ. Hãy chạy: uvicorn snainsight.api.main:app");
   }
   const data = await response.json().catch(() => null);
   if (!response.ok || data === null) {
