@@ -1,0 +1,224 @@
+{
+  "machine": {
+    "date": "2026-12-23",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "python": "3.13.5"
+  },
+  "data": {
+    "source": "OpenAlex API (https://api.openalex.org)",
+    "license": "CC0",
+    "access_date": "2026-12-21",
+    "institution": "Hanoi University of Science and Technology",
+    "institution_id": "I94518387",
+    "years": [
+      2018,
+      2025
+    ],
+    "works": 11461,
+    "max_authors_per_work": 25
+  },
+  "negatives": 100000,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "rows": [
+    {
+      "train_until": 2022,
+      "setting": "known",
+      "n": 3654,
+      "train_pairs": 9215,
+      "test_pairs": 1302,
+      "test_pairs_at_distance_2": 0.30721966205837176,
+      "random_precision": 0.0001953542303343408,
+      "methods": {
+        "common": {
+          "auc": 0.6497061827956989,
+          "auc_min": 0.6495981259600614,
+          "auc_max": 0.6498403302611367,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.07
+        },
+        "jaccard": {
+          "auc": 0.6492609423963134,
+          "auc_min": 0.6491688594470046,
+          "auc_max": 0.6494052841781874,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.0
+        },
+        "adamic_adar": {
+          "auc": 0.6498556605222734,
+          "auc_min": 0.6497581720430108,
+          "auc_max": 0.6499619239631337,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.07
+        }
+      }
+    },
+    {
+      "train_until": 2022,
+      "setting": "all",
+      "n": 6532,
+      "train_pairs": 9215,
+      "test_pairs": 8785,
+      "test_pairs_at_distance_2": 0.045532157085941945,
+      "random_precision": 0.00041203448369827895,
+      "methods": {
+        "common": {
+          "auc": 0.5214345019920319,
+          "auc_min": 0.5213566294820717,
+          "auc_max": 0.5215109197495731,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.07
+        },
+        "jaccard": {
+          "auc": 0.5214128116107001,
+          "auc_min": 0.5213357558338076,
+          "auc_max": 0.521486219692658,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.0
+        },
+        "adamic_adar": {
+          "auc": 0.5214414803642573,
+          "auc_min": 0.5213622071713148,
+          "auc_max": 0.521517046101309,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.07
+        }
+      }
+    },
+    {
+      "train_until": 2023,
+      "setting": "known",
+      "n": 4551,
+      "train_pairs": 11982,
+      "test_pairs": 1034,
+      "test_pairs_at_distance_2": 0.35106382978723405,
+      "random_precision": 9.998507959595584e-05,
+      "methods": {
+        "common": {
+          "auc": 0.6716996547388782,
+          "auc_min": 0.6716127272727273,
+          "auc_max": 0.6717602176015474,
+          "precision_at_10": 0.1,
+          "precision_at_100": 0.04
+        },
+        "jaccard": {
+          "auc": 0.6711621411992263,
+          "auc_min": 0.6711075,
+          "auc_max": 0.67120582688588,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.0
+        },
+        "adamic_adar": {
+          "auc": 0.671899499032882,
+          "auc_min": 0.6718104787234043,
+          "auc_max": 0.671959332688588,
+          "precision_at_10": 0.1,
+          "precision_at_100": 0.04
+        }
+      }
+    },
+    {
+      "train_until": 2023,
+      "setting": "all",
+      "n": 6532,
+      "train_pairs": 11982,
+      "test_pairs": 6018,
+      "test_pairs_at_distance_2": 0.06031904287138584,
+      "random_precision": 0.0002822931548272411,
+      "methods": {
+        "common": {
+          "auc": 0.5281464318710535,
+          "auc_min": 0.5280692098703889,
+          "auc_max": 0.5282165179461615,
+          "precision_at_10": 0.1,
+          "precision_at_100": 0.04
+        },
+        "jaccard": {
+          "auc": 0.528099193585909,
+          "auc_min": 0.5280240893984712,
+          "auc_max": 0.5281695405450316,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.0
+        },
+        "adamic_adar": {
+          "auc": 0.5281638544366899,
+          "auc_min": 0.5280869383516118,
+          "auc_max": 0.5282337113659022,
+          "precision_at_10": 0.1,
+          "precision_at_100": 0.04
+        }
+      }
+    },
+    {
+      "train_until": 2024,
+      "setting": "known",
+      "n": 5450,
+      "train_pairs": 14755,
+      "test_pairs": 639,
+      "test_pairs_at_distance_2": 0.36619718309859156,
+      "random_precision": 4.30773835646636e-05,
+      "methods": {
+        "common": {
+          "auc": 0.6792843114241002,
+          "auc_min": 0.6791096557120501,
+          "auc_max": 0.6794015884194053,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.01
+        },
+        "jaccard": {
+          "auc": 0.6786950563380282,
+          "auc_min": 0.6785057511737089,
+          "auc_max": 0.6787978012519562,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.0
+        },
+        "adamic_adar": {
+          "auc": 0.679564779342723,
+          "auc_min": 0.6794105633802817,
+          "auc_max": 0.6796978403755869,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.01
+        }
+      }
+    },
+    {
+      "train_until": 2024,
+      "setting": "all",
+      "n": 6532,
+      "train_pairs": 14755,
+      "test_pairs": 3245,
+      "test_pairs_at_distance_2": 0.07211093990755008,
+      "random_precision": 0.00015223669959092193,
+      "methods": {
+        "common": {
+          "auc": 0.5331611833590139,
+          "auc_min": 0.5330423297380585,
+          "auc_max": 0.5332775901386749,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.01
+        },
+        "jaccard": {
+          "auc": 0.5330803405238829,
+          "auc_min": 0.5329480570107858,
+          "auc_max": 0.5331976409861325,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.0
+        },
+        "adamic_adar": {
+          "auc": 0.5331993673343606,
+          "auc_min": 0.5330809892141757,
+          "auc_max": 0.5333170816640986,
+          "precision_at_10": 0.0,
+          "precision_at_100": 0.01
+        }
+      }
+    }
+  ]
+}

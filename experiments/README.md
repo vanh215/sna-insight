@@ -12,3 +12,4 @@ Benchmark protocol (R8): repeat enough runs, report median and interquartile ran
 | `coauthor_vn.py` | B7 | `coauthor_vn.json` (aggregates only; downloads go to `data/raw/`) |
 | `benchmark_snap.py amazon\|dblp` | N2 | `benchmark_snap_<name>.json` |
 | `modularity_bounds.py` | M4 | `modularity_bounds.json` |
+| `linkpred_coauthor.py` | N4 | `linkpred_coauthor.json` (needs `coauthor_vn.py` first) |

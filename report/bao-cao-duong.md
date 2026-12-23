@@ -234,7 +234,43 @@ com-Amazon (n = 334 863, m = 925 872) và com-DBLP (n = 317 080, m = 1 049 866),
 - Rất ít cộng đồng được coi là "tiếp tục" (Jaccard ≥ 0,3); có thể do sinh viên tham gia ngắn hạn. Cần thử các ngưỡng khác trước khi kết luận.
 - Hạn chế: OpenAlex có thể gộp hoặc tách nhầm tác giả trùng tên.
 
-**Còn lại:** dự đoán liên kết và AUC chia theo năm (thuật toán A6 của trưởng nhóm, đầu vào `data/raw/coauthor_edges.csv`).
+### 8.1. Dự đoán liên kết, chia theo năm (N4)
+
+Học trên các cặp đồng tác giả đến hết năm Y, dự đoán các cặp **mới** xuất hiện sau năm Y. Ba điểm số và hàm đánh giá là mã A6 (`linkpred.py`); script: `experiments/linkpred_coauthor.py`. AUC so các cặp mới với 100 000 cặp chưa từng cộng tác lấy ngẫu nhiên, trung bình 5 seed (chênh giữa các seed không quá 0,0004).
+
+- **Tác giả đã có:** chỉ xét tác giả đã xuất hiện trong tập học.
+- **Mọi tác giả:** gồm cả người mới. Người mới không có láng giềng trong tập học nên luôn được 0 điểm.
+
+| Học đến năm | Tập đỉnh | n | Cặp học | Cặp mới | p: cặp mới có láng giềng chung | AUC láng giềng chung | AUC Jaccard | AUC Adamic–Adar |
+|---|---|---|---|---|---|---|---|---|
+| 2022 | đã có | 3 654 | 9 215 | 1 302 | 0,307 | 0,6497 | 0,6493 | 0,6499 |
+| 2022 | mọi tác giả | 6 532 | 9 215 | 8 785 | 0,046 | 0,5214 | 0,5214 | 0,5214 |
+| 2023 | đã có | 4 551 | 11 982 | 1 034 | 0,351 | 0,6717 | 0,6712 | 0,6719 |
+| 2023 | mọi tác giả | 6 532 | 11 982 | 6 018 | 0,060 | 0,5281 | 0,5281 | 0,5282 |
+| 2024 | đã có | 5 450 | 14 755 | 639 | 0,366 | 0,6793 | 0,6787 | 0,6796 |
+| 2024 | mọi tác giả | 6 532 | 14 755 | 3 245 | 0,072 | 0,5332 | 0,5331 | 0,5332 |
+
+Precision@100 (tập đỉnh "đã có"):
+
+| Học đến năm | Đoán ngẫu nhiên | Láng giềng chung | Jaccard | Adamic–Adar |
+|---|---|---|---|---|
+| 2022 | 0,00020 | 0,07 | 0,00 | 0,07 |
+| 2023 | 0,00010 | 0,04 | 0,00 | 0,04 |
+| 2024 | 0,00004 | 0,01 | 0,00 | 0,01 |
+
+**Vì sao ba AUC gần như bằng nhau (đã chứng minh).** Cả ba điểm số dương đúng trên các cặp có láng giềng chung. Gọi p, q là tỷ lệ cặp mới và cặp âm có láng giềng chung, A₂ là AUC tính riêng trong nhóm điểm dương. Xét bốn trường hợp (dương/không dương của mỗi bên) được
+
+AUC = 0,5 + (p − q)/2 + p·q·(A₂ − 0,5).
+
+Ở đây q < 0,01 nên số hạng cuối, số hạng duy nhất phụ thuộc cách chấm điểm, không quá khoảng 0,002. AUC vì thế đo gần như chỉ **độ phủ** p.
+
+**Kết quả tính được:**
+- Với tác giả đã có, AUC khoảng 0,65–0,68: chỉ 31–37% cặp mới có láng giềng chung.
+- Với mọi tác giả, AUC chỉ 0,52–0,53. Số cặp mới giữa các tác giả đã có chỉ chiếm 15–20% tổng số cặp mới, tức 80–85% cặp mới có ít nhất một người chưa xuất hiện trước đó.
+- Precision@100 của láng giềng chung và Adamic–Adar là 0,01–0,07: thấp về giá trị tuyệt đối, nhưng gấp hàng trăm lần đoán ngẫu nhiên.
+- Jaccard không trúng cặp nào trong 100 cặp đầu. Có 373–554 cặp đạt Jaccard = 1 (tức hai người có đúng cùng một tập cộng tác viên) và không cặp nào trở thành đồng tác giả.
+
+**Hạn chế và điểm cần kiểm chứng thêm:** dữ liệu chỉ chia được theo năm; bỏ bài trên 25 tác giả; OpenAlex có thể gộp hoặc tách nhầm tác giả; nhiều cặp bằng điểm được xếp theo chỉ số đỉnh, nên precision@10 (0 đến 0,1) quá nhạy để kết luận. Có thể dự đoán tốt hơn nếu dùng thêm thông tin ngoài láng giềng chung (đơn vị, chủ đề), nhưng nhóm chưa thử.
 
 ## 9. Khai báo sử dụng AI (PDF §1.8)
 
