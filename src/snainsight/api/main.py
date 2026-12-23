@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+import mimetypes
 import threading
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -50,6 +51,10 @@ _ids = itertools.count(1)
 _lock = threading.Lock()
 
 app = FastAPI(title="SNA-Insight", version=__version__)
+
+# Windows reads MIME types from the registry, which may call .js "text/plain"; browsers then
+# refuse to run module scripts and the dashboard stays blank.
+mimetypes.add_type("text/javascript", ".js")
 
 
 def _error(status: int, message: str, line: int | None = None) -> JSONResponse:

@@ -1,4 +1,5 @@
 import json
+import mimetypes
 from pathlib import Path
 
 import networkx as nx
@@ -23,6 +24,10 @@ def test_health() -> None:
     r = client.get("/health")
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
+
+
+def test_scripts_are_served_as_javascript() -> None:
+    assert mimetypes.guess_type("app.js")[0] == "text/javascript"
 
 
 def test_analysis_of_demo_network_matches_reference() -> None:
