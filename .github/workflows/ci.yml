@@ -23,11 +23,12 @@ jobs:
       - name: Tests with branch coverage (fails below 85%)
         run: pytest
 
-  # Enable once the first Lean file exists (task A5 / requirement M6):
-  # lean:
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #     - uses: leanprover/lean-action@v1
-  #       with:
-  #         lake-package-directory: lean
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+      - name: No sorry allowed
+        run: "! grep -rnw sorry lean/SnaInsight"

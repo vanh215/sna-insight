@@ -11,6 +11,7 @@ The course requires declaring generative AI use: tool, purpose, affected content
 | 2026-12 | Trưởng nhóm | Claude Code | Draft the correctness proof of Brandes' dependency accumulation (T1); member reads, checks and rewrites it | `docs/proofs/brandes.md` |
 | 2026-12 | Trưởng nhóm | Claude Code | PageRank và test (A4) | `src/snainsight/pagerank.py`, `tests/test_pagerank.py` |
 | 2026-12 | Trưởng nhóm | Claude Code | Dự đoán liên kết và test (A6); chứng minh PageRank (T2) | `src/snainsight/linkpred.py`, `tests/test_linkpred.py`, `docs/proofs/pagerank.md` |
+| 2026-12 | Trưởng nhóm | Claude Code | Chứng minh Lean 4: PageRank là ánh xạ co (A5) | `lean/`, job `lean` trong CI |
 | 2026-12 | Dương | Claude Code | Draft weighted CSR graph, CSV/GraphML import, OpenAlex fetch and tests (task B1) | `io.py`, `openalex.py`, `weighted.py`, `csr.py` and their tests |
 | 2026-12 | Dương | Claude Code | Draft Tarjan, shortest paths, walk counts and tests (task B2) | `components.py`, `paths.py` and their tests |
 | 2026-12 | Dương | Claude Code | Draft Louvain, Leiden, benchmarks and experiments (tasks B3, B4) | `community/`, `experiments/` |
