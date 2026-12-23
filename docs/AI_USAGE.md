@@ -20,3 +20,4 @@ The course requires declaring generative AI use: tool, purpose, affected content
 | 2026-12 | Dương | Claude Code | Draft co-authorship analysis and report chapter with proofs (tasks B4, B7) | `experiments/coauthor_vn.py`, `report/bao-cao-duong.md` |
 | 2026-12 | Dương | Claude Code | SNAP benchmarks, modularity upper bound, brute-force cross-check (N2, M4, R3) | `experiments/benchmark_snap.py`, `experiments/modularity_bounds.py`, `tests/test_modularity_exact.py`, report sections 4.1 and 7.3 |
 | 2026-12 | Trưởng nhóm | Claude Code | API FastAPI và test (A7) | `src/snainsight/api/`, `tests/test_api.py`, `score_from` trong `linkpred.py` |
+| 2026-12 | Dương | Claude Code | Time-split link prediction on the co-authorship network and its write-up (N4) | `experiments/linkpred_coauthor.py`, report section 8.1 |
