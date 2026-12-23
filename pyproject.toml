@@ -29,6 +29,7 @@ dev = [
     "networkx>=3.2",
     "python-igraph>=0.11",
     "leidenalg>=0.10",
+    "scipy>=1.11",  # LP upper bound on modularity (experiments only)
 ]
 
 [tool.setuptools.packages.find]
