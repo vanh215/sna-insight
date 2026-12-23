@@ -1,0 +1,30 @@
+[
+  {
+    "family": "planted_partition(20,10,0.25,0.04)",
+    "trials": 300,
+    "louvain_disconnected_runs": 0,
+    "leiden_disconnected_runs": 0,
+    "first_louvain_seed": null
+  },
+  {
+    "family": "gnm(200,400)",
+    "trials": 500,
+    "louvain_disconnected_runs": 0,
+    "leiden_disconnected_runs": 0,
+    "first_louvain_seed": null
+  },
+  {
+    "family": "gnm(1000,2500)",
+    "trials": 300,
+    "louvain_disconnected_runs": 0,
+    "leiden_disconnected_runs": 0,
+    "first_louvain_seed": null
+  },
+  {
+    "family": "powerlaw_cluster(2000,3,0.1)",
+    "trials": 100,
+    "louvain_disconnected_runs": 0,
+    "leiden_disconnected_runs": 0,
+    "first_louvain_seed": null
+  }
+]

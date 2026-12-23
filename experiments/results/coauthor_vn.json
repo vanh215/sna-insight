@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "source": "OpenAlex API (https://api.openalex.org)",
+    "license": "CC0",
+    "access_date": "2026-12-21",
+    "institution": "Hanoi University of Science and Technology",
+    "institution_id": "I94518387",
+    "years": [
+      2018,
+      2025
+    ],
+    "works": 11461,
+    "max_authors_per_work": 25
+  },
+  "nodes": 6532,
+  "edges": 18000,
+  "components": 276,
+  "largest_component": 5704,
+  "bridges": 914,
+  "articulation_points": 625,
+  "leiden_communities": 314,
+  "leiden_modularity": 0.8774385855507395,
+  "largest_communities": [
+    467,
+    322,
+    312,
+    290,
+    272,
+    240,
+    233,
+    229,
+    194,
+    192
+  ],
+  "slices": [
+    {
+      "years": [
+        2018,
+        2019
+      ],
+      "nodes": 1252,
+      "communities": 175,
+      "modularity": 0.9403856052788127
+    },
+    {
+      "years": [
+        2020,
+        2021
+      ],
+      "nodes": 1991,
+      "communities": 189,
+      "modularity": 0.90301157817592
+    },
+    {
+      "years": [
+        2022,
+        2023
+      ],
+      "nodes": 2843,
+      "communities": 249,
+      "modularity": 0.9285947118477892
+    },
+    {
+      "years": [
+        2024,
+        2025
+      ],
+      "nodes": 3199,
+      "communities": 270,
+      "modularity": 0.9396742235880566
+    }
+  ],
+  "events": {
+    "2018:birth": 175,
+    "2020:birth": 175,
+    "2020:continue": 14,
+    "2020:death": 161,
+    "2022:birth": 230,
+    "2022:continue": 19,
+    "2022:death": 170,
+    "2024:birth": 250,
+    "2024:continue": 20,
+    "2024:death": 229
+  }
+}
