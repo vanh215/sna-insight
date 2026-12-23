@@ -1,0 +1,186 @@
+{
+  "machine": {
+    "date": "2026-12-23",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "logical_cpus": 16,
+    "python": "3.12.10"
+  },
+  "seed": 1,
+  "jit_compile_s": 1.2032236000013654,
+  "exact": [
+    {
+      "name": "betweenness python",
+      "n": 500,
+      "m": 2467,
+      "median_s": 2.289709700002277,
+      "iqr_s": 0.01722774999871035,
+      "runs": 5
+    },
+    {
+      "name": "betweenness numba",
+      "n": 500,
+      "m": 2467,
+      "median_s": 0.019918799996958114,
+      "iqr_s": 9.44500025070738e-05,
+      "runs": 5
+    },
+    {
+      "name": "betweenness igraph",
+      "n": 500,
+      "m": 2467,
+      "median_s": 0.01871549999486888,
+      "iqr_s": 0.00011530000119819306,
+      "runs": 5
+    },
+    {
+      "name": "closeness python",
+      "n": 500,
+      "m": 2467,
+      "median_s": 0.8630168000017875,
+      "iqr_s": 0.03596899999320158,
+      "runs": 5
+    },
+    {
+      "name": "closeness numba",
+      "n": 500,
+      "m": 2467,
+      "median_s": 0.005801300001621712,
+      "iqr_s": 0.00032235000253422186,
+      "runs": 5
+    },
+    {
+      "name": "betweenness python",
+      "n": 1000,
+      "m": 4972,
+      "median_s": 9.634611200002837,
+      "iqr_s": 0.11113409999961732,
+      "runs": 5
+    },
+    {
+      "name": "betweenness numba",
+      "n": 1000,
+      "m": 4972,
+      "median_s": 0.08984359999885783,
+      "iqr_s": 0.000351250000676373,
+      "runs": 5
+    },
+    {
+      "name": "betweenness igraph",
+      "n": 1000,
+      "m": 4972,
+      "median_s": 0.08352909999666736,
+      "iqr_s": 0.0009282000028179027,
+      "runs": 5
+    },
+    {
+      "name": "closeness python",
+      "n": 1000,
+      "m": 4972,
+      "median_s": 3.463197200006107,
+      "iqr_s": 0.03485770000042976,
+      "runs": 5
+    },
+    {
+      "name": "closeness numba",
+      "n": 1000,
+      "m": 4972,
+      "median_s": 0.02371839999977965,
+      "iqr_s": 0.0001756999954523053,
+      "runs": 5
+    },
+    {
+      "name": "betweenness python",
+      "n": 2000,
+      "m": 9970,
+      "median_s": 39.51811710000038,
+      "iqr_s": 0.1735318000028201,
+      "runs": 5
+    },
+    {
+      "name": "betweenness numba",
+      "n": 2000,
+      "m": 9970,
+      "median_s": 0.35566929999913555,
+      "iqr_s": 0.005253049999737414,
+      "runs": 5
+    },
+    {
+      "name": "betweenness igraph",
+      "n": 2000,
+      "m": 9970,
+      "median_s": 0.3490008000007947,
+      "iqr_s": 0.004815849999431521,
+      "runs": 5
+    },
+    {
+      "name": "closeness python",
+      "n": 2000,
+      "m": 9970,
+      "median_s": 13.8238044000027,
+      "iqr_s": 0.053586750000249594,
+      "runs": 5
+    },
+    {
+      "name": "closeness numba",
+      "n": 2000,
+      "m": 9970,
+      "median_s": 0.0989045000023907,
+      "iqr_s": 0.0002873999983421527,
+      "runs": 5
+    }
+  ],
+  "sampling": [
+    {
+      "n": 2000,
+      "k": 64,
+      "max_abs_error_median": 0.007492649438555913,
+      "max_abs_error_worst": 0.01285173503374733,
+      "hoeffding_eps": 0.2878698615559486,
+      "delta": 0.1,
+      "seeds": 10,
+      "median_s": 0.014217500000086147,
+      "iqr_s": 0.001390599998558173,
+      "runs": 5
+    },
+    {
+      "n": 2000,
+      "k": 256,
+      "max_abs_error_median": 0.0033628636198534158,
+      "max_abs_error_worst": 0.004323763111881478,
+      "hoeffding_eps": 0.1439349307779743,
+      "delta": 0.1,
+      "seeds": 10,
+      "median_s": 0.045782499997585546,
+      "iqr_s": 0.0006252999992284458,
+      "runs": 5
+    },
+    {
+      "n": 2000,
+      "k": 1024,
+      "max_abs_error_median": 0.0015885416650650084,
+      "max_abs_error_worst": 0.0018509242987422604,
+      "hoeffding_eps": 0.07196746538898716,
+      "delta": 0.1,
+      "seeds": 10,
+      "median_s": 0.18411550000018906,
+      "iqr_s": 0.0033833499983302318,
+      "runs": 5
+    }
+  ],
+  "large": {
+    "n": 200000,
+    "m": 999974,
+    "build_s": 8.730974899997818,
+    "pagerank": {
+      "median_s": 0.8798138000056497,
+      "iqr_s": 0.03722060000291094,
+      "runs": 5
+    },
+    "betweenness_sampled_k64": {
+      "median_s": 7.464744199998677,
+      "iqr_s": 1.48215469999559,
+      "runs": 5
+    }
+  }
+}
