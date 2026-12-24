@@ -22,3 +22,4 @@ The course requires declaring generative AI use: tool, purpose, affected content
 | 2026-12 | Trưởng nhóm | Claude Code | API FastAPI và test (A7) | `src/snainsight/api/`, `tests/test_api.py`, `score_from` trong `linkpred.py` |
 | 2026-12 | Dương | Claude Code | Time-split link prediction on the co-authorship network and its write-up (N4) | `experiments/linkpred_coauthor.py`, report section 8.1 |
 | 2026-12 | Trưởng nhóm | Claude Code | Kernel Numba cho độ trung gian và độ gần, xấp xỉ lấy mẫu, chứng minh chặn sai số, đo thời gian (A3) | `src/snainsight/centrality*.py`, `docs/proofs/brandes.md`, `experiments/benchmark_centrality.py` |
+| 2026-12 | Trưởng nhóm | Claude Code | Soạn và ghép báo cáo, kiểm thử đột biến PageRank, đối chiếu karate | báo cáo (mọi chương), `experiments/karate_check.py`, `experiments/mutation_pagerank.py` |

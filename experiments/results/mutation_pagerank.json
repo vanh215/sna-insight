@@ -1,0 +1,22 @@
+{
+  "module": "src/snainsight/pagerank.py",
+  "tests": "tests/test_pagerank.py",
+  "mutants": 57,
+  "killed": 44,
+  "score": 0.7719298245614035,
+  "survivors": [
+    "line 34: 1.0 -> +1",
+    "line 34: Div -> Mult",
+    "line 39: 1.0 -> +1",
+    "line 39: Sub -> Add",
+    "line 39: Div -> Mult",
+    "line 41: Lt -> LtE",
+    "line 46: 1e-06 -> +1",
+    "line 58: Lt -> LtE",
+    "line 59: 1 -> +1",
+    "line 59: Sub -> Add",
+    "line 66: Mult -> Div",
+    "line 68: GtE -> Gt",
+    "line 82: GtE -> Gt"
+  ]
+}
