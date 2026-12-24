@@ -1,0 +1,100 @@
+{
+  "machine": {
+    "date": "2026-12-24",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "logical_cpus": 16,
+    "python": "3.12.10"
+  },
+  "graph": {
+    "name": "com-dblp",
+    "n": 317080,
+    "m": 1049866
+  },
+  "threads": 8,
+  "full": {
+    "degree": {
+      "median_s": 0.003903999997419305,
+      "iqr_s": 0.0003917500071111135,
+      "repeats": 5
+    },
+    "pagerank": {
+      "median_s": 6.701846299998579,
+      "iqr_s": 1.2849371999909636,
+      "repeats": 5
+    },
+    "pagerank_igraph": {
+      "median_s": 0.8058145999966655,
+      "iqr_s": 0.07468614998651901,
+      "repeats": 5,
+      "max_abs_diff": 3.3966193979618683e-14
+    },
+    "bridges": {
+      "median_s": 4.89344390000042,
+      "iqr_s": 0.0,
+      "repeats": 1,
+      "bridges": 47103,
+      "articulation_points": 39811
+    },
+    "closeness_sampled": {
+      "median_s": 8.38827300000412,
+      "iqr_s": 1.0814623999904143,
+      "repeats": 3,
+      "k": 256,
+      "exact_extrapolated_s": 10389.662511098852
+    },
+    "betweenness_sampled": {
+      "median_s": 17.938675099998363,
+      "iqr_s": 0.9577006999898003,
+      "repeats": 3,
+      "k": 256,
+      "exact_extrapolated_s": 22218.730862138596
+    }
+  },
+  "subnetwork": {
+    "n": 30000,
+    "m": 161492,
+    "exact_closeness_s": 22.078359300008742,
+    "exact_betweenness_s": 100.26519180000469,
+    "max_betweenness": 0.11586359717380988,
+    "max_closeness": 0.3559022422588682,
+    "rows": [
+      {
+        "k": 64,
+        "betweenness_error_median": 0.02158877528038194,
+        "betweenness_error_worst": 0.03173822297793494,
+        "hoeffding_eps": 0.32241243914948264,
+        "closeness_error_median": 0.019798164691791464,
+        "closeness_error_worst": 0.02532452859178347,
+        "betweenness_median_s": 0.20748974999878556
+      },
+      {
+        "k": 256,
+        "betweenness_error_median": 0.011170729673277986,
+        "betweenness_error_worst": 0.014393516234323805,
+        "hoeffding_eps": 0.16120621957474132,
+        "closeness_error_median": 0.009272669706526376,
+        "closeness_error_worst": 0.013001929543816237,
+        "betweenness_median_s": 0.8870899500034284
+      },
+      {
+        "k": 1024,
+        "betweenness_error_median": 0.005804257914061462,
+        "betweenness_error_worst": 0.008326723796852023,
+        "hoeffding_eps": 0.08060310978737066,
+        "closeness_error_median": 0.004035199513053672,
+        "closeness_error_worst": 0.0066017133075101375,
+        "betweenness_median_s": 3.253297499999462
+      },
+      {
+        "k": 4096,
+        "betweenness_error_median": 0.002794705958264851,
+        "betweenness_error_worst": 0.0053857304405863365,
+        "hoeffding_eps": 0.04030155489368533,
+        "closeness_error_median": 0.002324301933211384,
+        "closeness_error_worst": 0.002652199000484967,
+        "betweenness_median_s": 12.534536799998023
+      }
+    ]
+  }
+}

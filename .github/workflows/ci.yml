@@ -23,6 +23,23 @@ jobs:
       - name: Tests with branch coverage (fails below 85%)
         run: pytest
 
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install
+        run: npm ci
+        working-directory: frontend
+      - name: Unit tests
+        run: npm test
+        working-directory: frontend
+      - name: TypeScript check and build
+        run: npm run build
+        working-directory: frontend
+
   lean:
     runs-on: ubuntu-latest
     steps:

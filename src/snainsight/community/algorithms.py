@@ -14,14 +14,15 @@ import numpy.typing as npt
 from numba import njit
 
 from ..graph import Graph
+from ..jit import CACHE
 from ..weighted import WeightedGraph
 from . import kernels
 
 IntArray = npt.NDArray[np.int64]
 FloatArray = npt.NDArray[np.float64]
 
-_move_jit = njit(cache=False)(kernels.move_nodes)
-_refine_jit = njit(cache=False)(kernels.refine_nodes)
+_move_jit = njit(cache=CACHE)(kernels.move_nodes)
+_refine_jit = njit(cache=CACHE)(kernels.refine_nodes)
 
 
 @dataclass

@@ -14,6 +14,10 @@ dt { color: #4b5563; }
 dd { margin: 0; font-weight: 600; text-align: right; }
 table { border-collapse: collapse; width: 100%; }
 td, th { padding: 2px 4px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+.histogram { display: block; width: 100%; height: 80px; fill: #2563eb; border-bottom: 1px solid #9ca3af; }
+.axis { display: flex; justify-content: space-between; font-size: 12px; color: #6b7280; }
+.ranks { font-size: 12px; }
+.ranks td:not(:first-child), .ranks th:not(:first-child) { text-align: right; }
 .error { padding: 8px; color: #991b1b; background: #fee2e2; border-radius: 4px; }
 .note { color: #6b7280; }
 main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }

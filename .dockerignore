@@ -1,0 +1,16 @@
+**/__pycache__
+**/node_modules
+**/dist
+**/*.egg-info
+.git
+.venv
+.hypothesis
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.coverage
+data
+lean
+experiments
+tests
+docs

@@ -39,7 +39,17 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
-export const loadDemo = () => request<Analysis>("./mock.json");
+// Mạng mẫu được gửi lên máy chủ để mọi công cụ dùng được ngay; nếu không có máy chủ
+// (chạy riêng giao diện) thì hiện dữ liệu tính sẵn.
+export async function loadDemo(): Promise<Analysis> {
+  try {
+    const response = await fetch("./demo.csv");
+    if (!response.ok) throw new Error("demo.csv");
+    return await upload(new File([await response.blob()], "demo.csv"), false);
+  } catch {
+    return request<Analysis>("./mock.json");
+  }
+}
 export const upload = (file: File, directed: boolean) =>
   request<Analysis>(`/api/graphs?filename=${encodeURIComponent(file.name)}&directed=${directed ? 1 : 0}`, {
     method: "POST",

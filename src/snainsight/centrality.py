@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import math
+import threading
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import numpy.typing as npt
 from numba import njit
 
 from snainsight import centrality_kernels as kernels
-from snainsight.graph import Graph
+from snainsight.graph import Graph, IntArray
+from snainsight.jit import CACHE
 from snainsight.traversal import bfs_distances
 
 FloatArray = npt.NDArray[np.float64]
@@ -18,8 +21,44 @@ FloatArray = npt.NDArray[np.float64]
 ENGINES = ("auto", "python", "numba")
 
 # Compiled on first use (about a second each), then reused for the rest of the process.
-_dependency_jit = njit(cache=False)(kernels.dependency_sums)
-_distance_jit = njit(cache=False)(kernels.distance_sums)
+# nogil lets several threads run a kernel at once on the same graph.
+_dependency_jit = njit(cache=CACHE, nogil=True)(kernels.dependency_sums)
+_distance_jit = njit(cache=CACHE, nogil=True)(kernels.distance_sums)
+_pivot_jit = njit(cache=CACHE, nogil=True)(kernels.pivot_sums)
+
+# More chunks than threads, so that a thread that drew cheap sources picks up more work.
+_CHUNKS_PER_THREAD = 8
+
+
+def _chunks(sources: npt.NDArray[np.int64], threads: int) -> list[npt.NDArray[np.int64]]:
+    return np.array_split(sources, min(len(sources), threads * _CHUNKS_PER_THREAD))
+
+
+def _check_threads(threads: int) -> None:
+    if threads < 1:
+        raise ValueError("threads must be at least 1")
+
+
+def _dependencies(g: Graph, sources: npt.NDArray[np.int64], threads: int) -> FloatArray:
+    """Sum of delta_s(v) over ``sources``. Each thread adds into its own array."""
+    scores = np.zeros(g.n, dtype=np.float64)
+    if threads == 1 or len(sources) < 2:
+        _dependency_jit(g.indptr, g.indices, sources, scores)
+        return scores
+    local = threading.local()
+    parts: list[FloatArray] = []
+
+    def work(chunk: npt.NDArray[np.int64]) -> None:
+        if not hasattr(local, "scores"):
+            local.scores = np.zeros(g.n, dtype=np.float64)
+            parts.append(local.scores)
+        _dependency_jit(g.indptr, g.indices, chunk, local.scores)
+
+    with ThreadPoolExecutor(threads) as pool:
+        list(pool.map(work, _chunks(sources, threads)))
+    for part in parts:
+        scores += part
+    return scores
 
 
 def _use_numba(engine: str) -> bool:
@@ -101,32 +140,88 @@ def betweenness_centrality(
 
 
 def betweenness_from_sources(
-    g: Graph, sources: Sequence[int] | npt.NDArray[np.int64], normalized: bool = True
+    g: Graph,
+    sources: Sequence[int] | npt.NDArray[np.int64],
+    normalized: bool = True,
+    threads: int = 1,
 ) -> FloatArray:
     """Betweenness estimated from the given sources only: (n / k) * sum of delta_s(v).
 
     With k uniformly random sources the estimate is unbiased; with every vertex exactly once
-    it is the exact value. Costs O(k (n + m)).
+    it is the exact value. Costs O(k (n + m)). ``threads`` splits the sources over several
+    threads; each needs its own O(n) working memory.
     """
+    _check_threads(threads)
     chosen = np.asarray(sources, dtype=np.int64)
     if chosen.size == 0:
         raise ValueError("at least one source is required")
     if chosen.min() < 0 or chosen.max() >= g.n:
         raise ValueError(f"sources must be in 0..{g.n - 1}")
-    scores = np.zeros(g.n, dtype=np.float64)
-    _dependency_jit(g.indptr, g.indices, chosen, scores)
+    scores = _dependencies(g, chosen, threads)
     scores *= g.n / chosen.size
     return _rescale(g, scores, normalized)
 
 
-def betweenness_sampled(g: Graph, k: int, seed: int = 0, normalized: bool = True) -> FloatArray:
+def betweenness_sampled(
+    g: Graph, k: int, seed: int = 0, normalized: bool = True, threads: int = 1
+) -> FloatArray:
     """Approximate betweenness from ``k`` sources drawn uniformly with replacement."""
     if k < 1:
         raise ValueError("k must be at least 1")
     if g.n == 0:
         return np.zeros(0, dtype=np.float64)
     sources = np.random.default_rng(seed).integers(0, g.n, size=k)
-    return betweenness_from_sources(g, sources, normalized)
+    return betweenness_from_sources(g, sources, normalized, threads)
+
+
+def closeness_from_sources(
+    g: Graph, sources: Sequence[int] | npt.NDArray[np.int64], threads: int = 1
+) -> FloatArray:
+    """Closeness estimated from BFS runs started at the given pivot vertices only.
+
+    For a vertex v reached by c of the k pivots with total distance s, the size of its
+    component is estimated by r = n c / k and its distance sum by S = n s / k, which are put
+    into the formula of ``closeness_centrality``. With every vertex exactly once this is the
+    exact value. Undirected graphs only; costs O(k (n + m)).
+    """
+    _check_threads(threads)
+    if g.directed:
+        raise ValueError("closeness_from_sources supports undirected graphs only")
+    chosen = np.asarray(sources, dtype=np.int64)
+    if chosen.size == 0:
+        raise ValueError("at least one source is required")
+    if chosen.min() < 0 or chosen.max() >= g.n:
+        raise ValueError(f"sources must be in 0..{g.n - 1}")
+    n = g.n
+    result = np.zeros(n, dtype=np.float64)
+    if n <= 1:
+        return result
+    local = threading.local()
+    parts: list[tuple[IntArray, IntArray]] = []
+
+    def work(chunk: IntArray) -> None:
+        if not hasattr(local, "sums"):
+            local.sums = (np.zeros(n, dtype=np.int64), np.zeros(n, dtype=np.int64))
+            parts.append(local.sums)
+        _pivot_jit(g.indptr, g.indices, chunk, *local.sums)
+
+    with ThreadPoolExecutor(threads) as pool:
+        list(pool.map(work, _chunks(chosen, threads)))
+    reached = sum(part[0] for part in parts) * (n / chosen.size)
+    totals = sum(part[1] for part in parts) * (n / chosen.size)
+    others = np.maximum(reached - 1.0, 0.0)
+    np.divide(others * others, totals * (n - 1.0), out=result, where=totals > 0)
+    return result
+
+
+def closeness_sampled(g: Graph, k: int, seed: int = 0, threads: int = 1) -> FloatArray:
+    """Approximate closeness from ``k`` pivots drawn uniformly with replacement."""
+    if k < 1:
+        raise ValueError("k must be at least 1")
+    if g.n == 0:
+        return np.zeros(0, dtype=np.float64)
+    sources = np.random.default_rng(seed).integers(0, g.n, size=k)
+    return closeness_from_sources(g, sources, threads)
 
 
 def sample_size(n: int, eps: float, delta: float) -> int:
@@ -137,7 +232,7 @@ def sample_size(n: int, eps: float, delta: float) -> int:
     return math.ceil((n / (n - 1)) ** 2 * math.log(2 * n / delta) / (2 * eps**2))
 
 
-def closeness_centrality(g: Graph, engine: str = "auto") -> FloatArray:
+def closeness_centrality(g: Graph, engine: str = "auto", threads: int = 1) -> FloatArray:
     """Closeness with the Wasserman-Faust correction for disconnected graphs.
 
     For a vertex v that reaches r vertices (counting v itself) with total distance S:
@@ -149,6 +244,7 @@ def closeness_centrality(g: Graph, engine: str = "auto") -> FloatArray:
     Undirected graphs only. Runs one BFS per vertex: O(n (n + m)).
     """
     use_numba = _use_numba(engine)
+    _check_threads(threads)
     if g.directed:
         raise ValueError("closeness_centrality supports undirected graphs only")
     n = g.n
@@ -158,7 +254,19 @@ def closeness_centrality(g: Graph, engine: str = "auto") -> FloatArray:
     if use_numba:
         reached_count = np.zeros(n, dtype=np.int64)
         totals = np.zeros(n, dtype=np.int64)
-        _distance_jit(g.indptr, g.indices, reached_count, totals)
+        sources = np.arange(n, dtype=np.int64)
+        if threads == 1:
+            _distance_jit(g.indptr, g.indices, sources, reached_count, totals)
+        else:  # every source writes its own entry, so the threads can share both arrays
+            with ThreadPoolExecutor(threads) as pool:
+                list(
+                    pool.map(
+                        lambda chunk: _distance_jit(
+                            g.indptr, g.indices, chunk, reached_count, totals
+                        ),
+                        _chunks(sources, threads),
+                    )
+                )
         others = (reached_count - 1).astype(np.float64)
         np.divide(others * others, totals * (n - 1.0), out=result, where=totals > 0)
         return result
