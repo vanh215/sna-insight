@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import itertools
 import mimetypes
+import os
+import secrets
 import threading
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -31,9 +32,19 @@ from snainsight.pagerank import pagerank
 from snainsight.paths import shortest_path, walk_counts
 from snainsight.temporal import temporal_communities
 
-MAX_UPLOAD = 20 * 1024 * 1024
+
+def limit(name: str, default: int) -> int:
+    """A positive size limit, overridable by an environment variable on a small server."""
+    value = int(os.environ.get(name, default))
+    if value < 1:
+        raise ValueError(f"{name} must be positive")
+    return value
+
+
+MAX_UPLOAD = limit("SNA_MAX_UPLOAD_MB", 20) * 1024 * 1024
 MAX_SHOWN = 1500  # vertices sent to the browser for drawing
-MAX_EXACT = 5000  # closeness and betweenness are O(n m), skipped above this size
+# closeness and betweenness are O(n m), skipped above this size
+MAX_EXACT = limit("SNA_MAX_EXACT", 5000)
 MAX_TIME_POINTS = 100
 MAX_WALK_LENGTH = 50
 MAX_STORED = 8
@@ -47,8 +58,8 @@ class Stored:
 
 
 _store: dict[str, Stored] = {}
-_ids = itertools.count(1)
 _lock = threading.Lock()
+_one_analysis = threading.Lock()  # analyses run one at a time to bound memory use
 
 app = FastAPI(title="SNA-Insight", version=__version__)
 
@@ -143,12 +154,13 @@ def analyse(net: LoadedNetwork, graph_id: str) -> dict[str, Any]:
 
 
 def _ingest(data: bytes, filename: str, directed: bool) -> dict[str, Any]:
-    net = load_bytes(data, filename, directed)
-    g = net.graph
-    undirected = Graph.from_edges(g.n, ((u, v) for u, v, _ in g.edges()))
-    with _lock:
-        graph_id = str(next(_ids))
-    result = analyse(net, graph_id)
+    # Random, so that one visitor cannot query another visitor's graph by guessing its id.
+    graph_id = secrets.token_urlsafe(12)
+    with _one_analysis:
+        net = load_bytes(data, filename, directed)
+        g = net.graph
+        undirected = Graph.from_edges(g.n, ((u, v) for u, v, _ in g.edges()))
+        result = analyse(net, graph_id)
     with _lock:
         _store[graph_id] = Stored(net, undirected)
         while len(_store) > MAX_STORED:

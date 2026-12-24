@@ -26,6 +26,21 @@ def test_health() -> None:
     assert r.json()["status"] == "ok"
 
 
+def test_graph_ids_cannot_be_guessed() -> None:
+    first, second = upload(TRIANGLE_TAIL)["id"], upload(TRIANGLE_TAIL)["id"]
+    assert first != second
+    assert len(first) >= 16 and not first.isdigit()
+
+
+def test_limits_can_be_lowered_for_a_small_server(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert main.limit("SNA_MAX_EXACT", 5000) == 5000
+    monkeypatch.setenv("SNA_MAX_EXACT", "200")
+    assert main.limit("SNA_MAX_EXACT", 5000) == 200
+    monkeypatch.setenv("SNA_MAX_EXACT", "0")
+    with pytest.raises(ValueError):
+        main.limit("SNA_MAX_EXACT", 5000)
+
+
 def test_scripts_are_served_as_javascript() -> None:
     assert mimetypes.guess_type("app.js")[0] == "text/javascript"
 

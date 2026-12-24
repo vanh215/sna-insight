@@ -52,13 +52,41 @@ def dependency_sums(indptr: IntArray, indices: IntArray, sources: IntArray, scor
             delta[v] = 0.0
 
 
-def distance_sums(indptr: IntArray, indices: IntArray, reached: IntArray, total: IntArray) -> None:
-    """For every v: ``reached[v]`` = vertices reachable from v (itself included) and
-    ``total[v]`` = sum of the distances to them. One BFS per vertex."""
+def pivot_sums(
+    indptr: IntArray, indices: IntArray, sources: IntArray, reached: IntArray, total: IntArray
+) -> None:
+    """One BFS per source s; for every v it reaches, add 1 to ``reached[v]`` and d(s, v) to
+    ``total[v]``. On an undirected graph d(s, v) = d(v, s), so these are partial closeness sums."""
     n = len(indptr) - 1
     dist = np.full(n, -1)
     order = np.empty(n, dtype=np.int64)
-    for s in range(n):
+    for s in sources:
+        dist[s] = 0
+        order[0] = s
+        head, tail = 0, 1
+        while head < tail:
+            v = order[head]
+            head += 1
+            reached[v] += 1
+            total[v] += dist[v]
+            for w in indices[indptr[v] : indptr[v + 1]]:
+                if dist[w] < 0:
+                    dist[w] = dist[v] + 1
+                    order[tail] = w
+                    tail += 1
+        for i in range(tail):
+            dist[order[i]] = -1
+
+
+def distance_sums(
+    indptr: IntArray, indices: IntArray, sources: IntArray, reached: IntArray, total: IntArray
+) -> None:
+    """For every s in ``sources``: ``reached[s]`` = vertices reachable from s (itself included)
+    and ``total[s]`` = sum of the distances to them. One BFS per source."""
+    n = len(indptr) - 1
+    dist = np.full(n, -1)
+    order = np.empty(n, dtype=np.int64)
+    for s in sources:
         dist[s] = 0
         order[0] = s
         head, tail = 0, 1

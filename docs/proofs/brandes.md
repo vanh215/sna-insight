@@ -100,7 +100,17 @@ Cộng xác suất xấu của cả $n$ đỉnh (bất đẳng thức hợp) đ�
 
 Chi phí $O(k(n+m))$. Số nguồn cần thiết chỉ tăng theo $\ln n$. Chặn này khá lỏng: sai số đo được nhỏ hơn nhiều (`experiments/results/benchmark_centrality.json`).
 
-## 8. Câu hỏi thầy có thể hỏi
+## 8. Độ gần xấp xỉ (N3)
+
+Xét đồ thị vô hướng liên thông, đường kính $\Delta$, và $k$ nguồn $s_i$ độc lập, đều trên $V$. Đặt $\bar d(v)=\frac1n\sum_{s\in V}d(v,s)$; độ gần chính xác là $\frac{n-1}{n\,\bar d(v)}$. `closeness_from_sources` thay $\bar d(v)$ bằng trung bình mẫu $\hat d(v)=\frac1k\sum_i d(v,s_i)$ (khi liên thông mọi nguồn đều tới $v$).
+
+**Định lý.** Với $\varepsilon>0$, $0<\delta<1$, nếu $k\ge\ln(2n/\delta)/(2\varepsilon^2)$ thì với xác suất ít nhất $1-\delta$, mọi đỉnh $v$ đều có $|\hat d(v)-\bar d(v)|<\varepsilon\Delta$.
+
+*Chứng minh.* $X_i=d(v,s_i)$ độc lập, $0\le X_i\le\Delta$ và $\mathbb E[X_i]=\bar d(v)$. Theo Hoeffding, $\Pr[|\hat d(v)-\bar d(v)|\ge\varepsilon\Delta]\le 2e^{-2k\varepsilon^2}$. Cộng trên $n$ đỉnh được $2ne^{-2k\varepsilon^2}\le\delta$. $\blacksquare$
+
+Chặn này là cho **khoảng cách trung bình**. Độ gần là nghịch đảo của nó nên ước lượng độ gần không còn không chệch; sai số của độ gần được đo trực tiếp trên mạng con (`experiments/results/benchmark_snap_centrality_*.json`). Lấy mỗi đỉnh đúng một lần thì cho đúng giá trị chính xác. Ý tưởng lấy mẫu này theo Eppstein và Wang (2004).
+
+## 9. Câu hỏi thầy có thể hỏi
 
 1. Vì sao đoạn đầu của một đường ngắn nhất cũng ngắn nhất? (Bổ đề 0)
 2. Vì sao phải duyệt ngược thứ tự BFS? (để $\delta_s(w)$ đã xong khi dùng, bất biến ở mục 4)

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Analysis, Candidate, countWalks, findPath, loadDemo, predictLinks, upload } from "./api";
+import { Centrality } from "./Centrality";
 import { GraphView } from "./GraphView";
 
 const COLORS = ["#2563eb", "#f59e0b", "#10b981", "#8b5cf6", "#ef4444", "#06b6d4", "#84cc16", "#ec4899", "#a16207", "#64748b"];
@@ -20,7 +21,6 @@ export function App() {
   const [message, setMessage] = useState("");
   const [walks, setWalks] = useState<string[] | null>(null);
   const [candidates, setCandidates] = useState<Candidate[] | null>(null);
-  const [measure, setMeasure] = useState("pagerank");
 
   function show(next: Analysis) {
     setData(next);
@@ -67,11 +67,6 @@ export function App() {
       : data.edges.map((e) => ({ ...e, highlight: steps.has(`${e.source}-${e.target}`) }));
     return { nodes, edges, current };
   }, [data, algorithm, slice, path]);
-
-  const ranking = useMemo(() => {
-    const values = data?.centrality[measure];
-    return values ? values.map((x, v) => [v, x] as const).sort((a, b) => b[1] - a[1]).slice(0, 8) : [];
-  }, [data, measure]);
 
   const offline = data?.id === "mock";
   const options = data?.shown.map((v) => (
@@ -132,6 +127,7 @@ export function App() {
             <button disabled={offline || busy} onClick={() => run(async () => setWalks((await countWalks(data.id, source, k)).counts))}>Đếm đường đi độ dài k</button>
             {message && <p>{message}</p>}
             {walks && <p>(Aᵏ)[{data.labels[source]}, {data.labels[target]}] = <b>{walks[target]}</b></p>}
+            <p className="note">Đường đi ngắn nhất là đường ít cạnh nhất (BFS). Số đường đi bộ độ dài k là phần tử của ma trận kề lũy thừa k.</p>
             <button disabled={offline || busy} onClick={() => run(async () => setCandidates((await predictLinks(data.id, source)).candidates))}>Dự đoán liên kết cho đỉnh "Từ"</button>
             {candidates && (candidates.length === 0 ? <p>Không có ứng viên.</p> : (
               <table>
@@ -141,12 +137,9 @@ export function App() {
                 ))}</tbody>
               </table>
             ))}
+            {candidates && <p className="note">Chỉ xét đỉnh chưa kề, xếp theo Adamic–Adar: tổng 1/ln(deg w) trên các láng giềng chung w.</p>}
 
-            <h2>Độ đo trung tâm</h2>
-            <select value={measure} onChange={(e) => setMeasure(e.target.value)}>
-              {Object.keys(data.centrality).map((name) => <option key={name}>{name}</option>)}
-            </select>
-            <ol>{ranking.map(([v, x]) => <li key={v}>{data.labels[v]}: {x.toFixed(4)}</li>)}</ol>
+            <Centrality key={data.id} values={data.centrality} labels={data.labels} />
           </>
         )}
       </aside>

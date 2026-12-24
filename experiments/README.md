@@ -16,3 +16,6 @@ Benchmark protocol (R8): repeat enough runs, report median and interquartile ran
 | `karate_check.py` | N1 | `karate_check.json` |
 | `mutation_pagerank.py` | R3 | `mutation_pagerank.json` |
 | `linkpred_coauthor.py` | N4 | `linkpred_coauthor.json` (needs `coauthor_vn.py` first) |
+| `benchmark_snap_centrality.py amazon\|dblp` | N2, N3 | `benchmark_snap_centrality_<name>.json` |
+
+Run them all again with `python experiments/run_all.py`.

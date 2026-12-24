@@ -12,6 +12,8 @@ from snainsight.centrality import (
     betweenness_from_sources,
     betweenness_sampled,
     closeness_centrality,
+    closeness_from_sources,
+    closeness_sampled,
     sample_size,
 )
 
@@ -58,7 +60,7 @@ def test_uncompiled_kernels_match_reference(
 
     reached = np.zeros(n, dtype=np.int64)
     total = np.zeros(n, dtype=np.int64)
-    centrality_kernels.distance_sums(g.indptr, g.indices, reached, total)
+    centrality_kernels.distance_sums(g.indptr, g.indices, np.arange(n), reached, total)
     ref = nx.DiGraph() if directed else nx.Graph()
     ref.add_nodes_from(range(n))
     ref.add_edges_from((u, v) for u, v in edges if u != v)
@@ -106,6 +108,73 @@ def test_sample_size_formula() -> None:
 def test_sample_size_rejects_bad_input(n: int, eps: float, delta: float) -> None:
     with pytest.raises(ValueError):
         sample_size(n, eps, delta)
+
+
+@settings(deadline=None)
+@given(cases, st.integers(2, 5))
+def test_threads_give_the_same_result(
+    case: tuple[int, list[tuple[int, int]]], threads: int
+) -> None:
+    n, edges = case
+    g = Graph.from_edges(n, edges)
+    assert np.allclose(closeness_centrality(g, threads=threads), closeness_centrality(g))
+    assert np.allclose(
+        betweenness_from_sources(g, range(n), threads=threads), betweenness_centrality(g)
+    )
+
+
+def test_threads_must_be_positive() -> None:
+    g = Graph.from_edges(3, [(0, 1)])
+    with pytest.raises(ValueError):
+        closeness_centrality(g, threads=0)
+    with pytest.raises(ValueError):
+        betweenness_from_sources(g, [0], threads=0)
+
+
+@settings(deadline=None)
+@given(cases, st.integers(1, 3))
+def test_closeness_from_every_source_once_is_exact(
+    case: tuple[int, list[tuple[int, int]]], threads: int
+) -> None:
+    n, edges = case
+    g = Graph.from_edges(n, edges)  # may be disconnected
+    estimate = closeness_from_sources(g, range(n), threads=threads)
+    assert np.allclose(estimate, closeness_centrality(g))
+
+
+@settings(deadline=None)
+@given(cases)
+def test_uncompiled_pivot_kernel_matches_networkx(case: tuple[int, list[tuple[int, int]]]) -> None:
+    n, edges = case
+    g = Graph.from_edges(n, edges)
+    reached = np.zeros(n, dtype=np.int64)
+    total = np.zeros(n, dtype=np.int64)
+    centrality_kernels.pivot_sums(g.indptr, g.indices, np.arange(n), reached, total)
+    ref = nx.Graph((u, v) for u, v in edges if u != v)
+    ref.add_nodes_from(range(n))
+    for v in range(n):
+        lengths = nx.single_source_shortest_path_length(ref, v)
+        assert (reached[v], total[v]) == (len(lengths), sum(lengths.values()))
+
+
+def test_sampled_closeness_is_reproducible_and_close_to_exact() -> None:
+    g = Graph.from_edges(300, nx.connected_watts_strogatz_graph(300, 6, 0.1, seed=3).edges())
+    estimate = closeness_sampled(g, 200, seed=5)
+    assert np.array_equal(estimate, closeness_sampled(g, 200, seed=5))
+    exact = closeness_centrality(g)
+    assert np.abs(estimate - exact).max() <= 0.1 * exact.max()
+
+
+def test_closeness_sampling_rejects_bad_input() -> None:
+    g = Graph.from_edges(3, [(0, 1)])
+    with pytest.raises(ValueError):
+        closeness_sampled(g, 0)
+    with pytest.raises(ValueError):
+        closeness_from_sources(g, [3])
+    with pytest.raises(ValueError):
+        closeness_from_sources(Graph.from_edges(3, [(0, 1)], directed=True), [0])
+    assert list(closeness_sampled(Graph.from_edges(0, []), 5)) == []
+    assert list(closeness_from_sources(Graph.from_edges(1, []), [0])) == [0.0]
 
 
 def test_sampling_rejects_bad_input() -> None:

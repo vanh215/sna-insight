@@ -1,0 +1,14 @@
+# Render blueprint: a free web service built from the Dockerfile.
+services:
+  - type: web
+    name: sna-insight
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      # The free instance has 512 MB of memory and a fraction of a CPU.
+      - key: SNA_MAX_UPLOAD_MB
+        value: "2"
+      - key: SNA_MAX_EXACT
+        value: "2000"
