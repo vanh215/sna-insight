@@ -69,6 +69,8 @@ Thuật toán trong `centrality.py` với mỗi nguồn $s$: (a) chạy BFS ghi 
 
 Cuối cùng `scores[w] += delta[w]` với $w\ne s$ cho $C_B(w)=\sum_s\delta_s(w)$.
 
+**Bản Numba** (`centrality_kernels.py`) không lưu `preds`. Khi duyệt ngược, mỗi đỉnh $v$ tự lấy số hạng từ các đỉnh kề ra $w$ có `dist[w] == dist[v] + 1`, tức đúng các $w$ có $v\in P_s(w)$. Đây là công thức của Định lý đọc từ phía $v$, nên bất biến trên vẫn giữ: mọi $w$ như vậy đứng sau $v$ trong `order` và đã xong.
+
 ## 5. Độ phức tạp
 
 Mỗi nguồn: BFS tốn $O(n+m)$; mỗi cung $(v,w)$ với $v\in P_s(w)$ được dùng đúng một lần ở giai đoạn (b), tổng $\le m$ lần, nên $O(n+m)$. Với $n$ nguồn: $O(nm)$ thời gian (khi đồ thị liên thông $m\ge n-1$). Bộ nhớ $O(n+m)$ vì `preds` được dựng lại cho mỗi nguồn.
@@ -79,9 +81,30 @@ Mỗi nguồn: BFS tốn $O(n+m)$; mỗi cung $(v,w)$ với $v\in P_s(w)$ đư�
 - Chuẩn hóa chia cho $(n-1)(n-2)$, tức số cặp có thứ tự $(s,t)$ với $s,t\ne v$. Cách này trùng với NetworkX.
 - `sigma` lưu bằng số thực 64 bit, nên số đường đi lớn hơn $2^{53}$ có thể mất độ chính xác. Kết quả vẫn dùng được nhưng không còn "chính xác" theo nghĩa số nguyên.
 
-## 7. Câu hỏi thầy có thể hỏi
+## 7. Xấp xỉ bằng lấy mẫu nguồn (T1, N3)
+
+Chọn $k$ nguồn $s_1,\dots,s_k$ độc lập, đều trên $V$ (có hoàn lại). Với $n>2$, đặt $b(v)=C_B(v)/((n-1)(n-2))$ (tổng theo cặp có thứ tự), quy ước $\delta_v(v)=0$, và
+$$X_i=\frac{n\,\delta_{s_i}(v)}{(n-1)(n-2)},\qquad \hat b(v)=\frac1k\sum_{i=1}^k X_i .$$
+
+**Định lý (không chệch).** $\mathbb E[\hat b(v)]=b(v)$.
+
+*Chứng minh.* $\mathbb E[X_i]=\sum_{s}\frac1n\cdot\frac{n\,\delta_s(v)}{(n-1)(n-2)}=\frac{C_B(v)}{(n-1)(n-2)}=b(v)$. Lấy trung bình và dùng tính tuyến tính của kỳ vọng. $\square$
+
+**Định lý (chặn sai số).** Với $\varepsilon>0$, $0<\delta<1$, nếu
+$$k\ \ge\ \Bigl(\frac{n}{n-1}\Bigr)^2\frac{\ln(2n/\delta)}{2\varepsilon^2}$$
+thì với xác suất ít nhất $1-\delta$, mọi đỉnh $v$ đều có $|\hat b(v)-b(v)|<\varepsilon$.
+
+*Chứng minh.* Có $n-2$ đích $t\ne s,v$, mỗi đích góp nhiều nhất 1 vào $\delta_s(v)$, nên $0\le\delta_s(v)\le n-2$ và $0\le X_i\le \frac{n}{n-1}=c$. Các $X_i$ độc lập, nên theo bất đẳng thức Hoeffding:
+$$\Pr\bigl[|\hat b(v)-b(v)|\ge\varepsilon\bigr]\le 2\exp\Bigl(-\frac{2k\varepsilon^2}{c^2}\Bigr).$$
+Cộng xác suất xấu của cả $n$ đỉnh (bất đẳng thức hợp) được $2n\exp(-2k\varepsilon^2/c^2)$. Đại lượng này không quá $\delta$ đúng khi $k$ thỏa điều kiện trên. $\blacksquare$
+
+Chi phí $O(k(n+m))$. Số nguồn cần thiết chỉ tăng theo $\ln n$. Chặn này khá lỏng: sai số đo được nhỏ hơn nhiều (`experiments/results/benchmark_centrality.json`).
+
+## 8. Câu hỏi thầy có thể hỏi
 
 1. Vì sao đoạn đầu của một đường ngắn nhất cũng ngắn nhất? (Bổ đề 0)
 2. Vì sao phải duyệt ngược thứ tự BFS? (để $\delta_s(w)$ đã xong khi dùng, bất biến ở mục 4)
 3. Vì sao độ phức tạp là $O(nm)$ mà không phải $O(n^3)$?
 4. Công thức khác gì nếu đồ thị có trọng số? (BFS thành Dijkstra, $O(nm+n^2\log n)$)
+5. Vì sao phải nhân $n/k$ khi lấy mẫu? (để kỳ vọng đúng bằng giá trị chính xác)
+6. Vì sao cần bất đẳng thức hợp? (Hoeffding chỉ chặn cho một đỉnh)

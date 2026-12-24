@@ -13,4 +13,4 @@ Lỗi: mã 4xx, `{"error": "thông báo", "line": 2}` (`line` có thể null).
 
 `Analysis`: `id, directed, n, m, labels, shown` (đỉnh được vẽ, tối đa 1500), `edges[{source,target,weight,bridge}]`, `articulation[]`, `bridgeCount`, `components`, `partitions.{leiden,louvain}.{membership,modularity}`, `centrality.{tên: [giá trị theo đỉnh]}`, `temporal` (null nếu không có năm) gồm `slices[{start,end,modularity,communities[{id,members}],edges}]` và `events[{kind,start,sources,targets}]`, `kind` ∈ birth, continue, split, merge, death.
 
-Độ đo trung tâm bỏ qua trọng số. `degree` là bậc ra chia (n-1). `closeness` chỉ có với đồ thị vô hướng; `closeness` và `betweenness` chỉ tính khi n <= 1000. `temporal` là null nếu có hơn 100 mốc thời gian khác nhau. Dự đoán liên kết coi đồ thị là vô hướng. Tệp tải lên tối đa 20 MB.
+Độ đo trung tâm bỏ qua trọng số. `degree` là bậc ra chia (n-1). `closeness` chỉ có với đồ thị vô hướng; `closeness` và `betweenness` chỉ tính khi n <= 5000. `temporal` là null nếu có hơn 100 mốc thời gian khác nhau. Dự đoán liên kết coi đồ thị là vô hướng. Tệp tải lên tối đa 20 MB.

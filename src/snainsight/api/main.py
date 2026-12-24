@@ -33,7 +33,7 @@ from snainsight.temporal import temporal_communities
 
 MAX_UPLOAD = 20 * 1024 * 1024
 MAX_SHOWN = 1500  # vertices sent to the browser for drawing
-MAX_EXACT = 1000  # closeness and betweenness are O(n m), skipped above this size
+MAX_EXACT = 5000  # closeness and betweenness are O(n m), skipped above this size
 MAX_TIME_POINTS = 100
 MAX_WALK_LENGTH = 50
 MAX_STORED = 8
