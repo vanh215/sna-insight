@@ -4,6 +4,8 @@ A web dashboard for social network analysis, built for the Discrete Mathematics 
 
 All core algorithms are implemented from scratch. NetworkX, igraph and leidenalg are used only to cross-check results.
 
+**Live demo:** <https://sna-insight.onrender.com> (free hosting: the first visit after an idle period takes about a minute).
+
 ## What it does
 
 - **Centrality:** degree, closeness, betweenness (Brandes, exact and sampled), PageRank (power iteration and local push); distribution and rank comparison in the dashboard.
